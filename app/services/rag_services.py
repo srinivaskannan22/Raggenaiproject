@@ -5,12 +5,15 @@ from langchain.prompts import ChatPromptTemplate
 from langchain.agents import initialize_agent, AgentType
 from langchain.tools import Tool
 import os
-model=OllamaLLM(model="llama3.2")
+import shutil
+model=OllamaLLM(model="llama2")
 os.environ["HUGGINGFACEHUB_API_TOKEN"]=os.getenv("HUGGINGFACEHUB_API_TOKEN")
 
 def retriever_docs(query):
-    new_db = FAISS.load_local("/Users/bootlabs/final project/FastAPI_GENAI_project/app/Model_index", embedding, allow_dangerous_deserialization=True)
-
+    try:
+        new_db = FAISS.load_local("/Users/bootlabs/ui/backendFramework/FastAPI_GENAI_project/app/Model_index", embedding, allow_dangerous_deserialization=True)
+    except:
+        pass
     db= new_db.as_retriever(search_type="similarity",search_kwargs={"k":3})
     return db.invoke(query)
     
@@ -32,8 +35,11 @@ def generate_role_based_response(query, role):
         return "Role not specified correctly. Please choose from: 'Lawyer', 'Banker', 'Student', 'Doctor', 'Enterprise'."
 
     prompt = role_prompt[role]
+    answer=model.invoke(prompt)
+    # if answer:
+    #     shutil.rmtree("/Users/bootlabs/ui/backendFramework/FastAPI_GENAI_project/app/Model_index")
 
-    return model.invoke(prompt)
+    return answer
 
 
 

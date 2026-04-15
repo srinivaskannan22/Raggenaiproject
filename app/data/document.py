@@ -23,10 +23,8 @@ def identification_file(path):
         print("--")
         print(data)
         embedding_vectorstore(data)
-       
-
+    
  
-
 
 
 
